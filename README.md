@@ -11,6 +11,7 @@ Quick links:
 - [Download the AI-generated geospatial data](GeospatialDataProducts.md) in Satlas for offline analysis.
 - [Access Satlas super-resolution data and code](https://github.com/allenai/satlas-super-resolution)
 - [View ongoing Satlas projects](OngoingProjects.md)
+- [中文快速入门指南 / Chinese Quick Start Guide](QuickStart_CN.md)
 
 
 Overview
