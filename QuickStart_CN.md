@@ -157,7 +157,10 @@ swin_state_dict = {k[len(swin_prefix):]: v for k, v in full_state_dict.items() i
 model.load_state_dict(swin_state_dict)
 model.eval()
 
-# 提取特征 (im 形状为 (C, H, W))
+# 读取并归一化图像 (im 形状为 (C, H, W))
+im = torchvision.io.read_image('your_image.jpg').float() / 255
+
+# 提取特征
 x = im[None, :, :, :]
 outputs = []
 for layer in model.features:
@@ -171,6 +174,7 @@ map1, map2, map3, map4 = outputs[-7], outputs[-5], outputs[-3], outputs[-1]
 ```python
 import torch
 import torchvision
+import numpy as np
 
 model = torchvision.models.swin_transformer.swin_v2_b()
 
@@ -181,7 +185,12 @@ swin_state_dict = {k[len(swin_prefix):]: v for k, v in full_state_dict.items() i
 model.load_state_dict(swin_state_dict)
 model.eval()
 
+# 加载多时相图像数据
 # im 形状为 (N, C, H, W)，N 是同一位置不同时间的图像数量
+# 例如从 .npy 文件加载：
+# im = torch.from_numpy(np.load('multi_temporal_images.npy')).float() / 255
+im = torch.randn(4, 3, 512, 512)  # 示例：4张图像，3通道，512x512
+
 x = im
 outputs = []
 for layer in model.features:
@@ -197,6 +206,9 @@ feature_maps = [m.amax(dim=0) for m in feature_maps]
 
 适用于高分辨率 RGB 图像（如卫星图像、航拍图像）。
 
+> **注意**: 此示例需要从 [satlaspretrain_models](https://github.com/allenai/satlaspretrain_models/) 仓库下载预训练模型，
+> 或使用选项 1 下载的完整数据集中的模型。
+
 ```python
 import json
 import skimage.io
@@ -207,9 +219,14 @@ import satlas.model.model
 import satlas.model.evaluate
 
 # 配置路径
-# 使用航拍图像配置，或从 https://github.com/allenai/satlaspretrain_models/ 获取其他配置
-config_path = 'configs/aerial/swinb_si_pretrain.txt'
-weights_path = 'models/aerial/swinb_si_pretrain.pth'  # 需要下载对应模型
+# 方式 1：使用 satlas_explorer_datasets 中的模型
+# config_path = 'configs/satlas_explorer_solar_farm.txt'
+# weights_path = 'satlas_explorer_datasets/models/solar_farm/best.pth'
+
+# 方式 2：使用 satlaspretrain_models 中的高分辨率模型
+# 下载地址：https://pub-956f3eb0f5974f37b9228e0a62f449bf.r2.dev/satlaspretrain/highres/old_pretrain.pth
+config_path = 'configs/aerial/swinb_si_pretrain.txt'  # 航拍配置
+weights_path = 'old_pretrain.pth'  # 下载后的模型文件路径
 image_path = 'your_image.jpg'  # 替换为您的图像路径
 
 # 读取配置并初始化模型
